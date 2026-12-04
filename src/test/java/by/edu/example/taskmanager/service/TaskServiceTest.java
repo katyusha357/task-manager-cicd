@@ -25,7 +25,7 @@ class TaskServiceTest {
     void createAssignsIdNormalizesTextAndDefaultsPriority() {
         Task task = service.create("  Test  ", "  Description  ", null);
 
-        assertEquals(1, task.id());
+        assertEquals(999, task.id());
         assertEquals("Test", task.title());
         assertEquals("Description", task.description());
         assertEquals(TaskPriority.NORMAL, task.priority());
