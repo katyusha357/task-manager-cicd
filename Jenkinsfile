@@ -100,18 +100,18 @@ Total,${totalTime}
 
                 writeFile file: 'build-metrics/timing.csv', text: csv
 
-                echo '''
-========== PIPELINE TIMING REPORT ==========
-Stage                    | Duration (ms)
--------------------------------------------
-Checkout                 | ${checkoutTime}
-Build and Verify         | ${buildTime}
-Publish Test Results     | ${testsTime}
-Code Coverage            | ${coverageTime}
--------------------------------------------
-Total                    | ${totalTime}
-===========================================
-'''
+                echo """
+                ========== PIPELINE TIMING REPORT ==========
+                Stage                    | Duration (ms)
+                -------------------------------------------
+                Checkout                 | ${checkoutTime}
+                Build and Verify         | ${buildTime}
+                Publish Test Results     | ${testsTime}
+                Code Coverage            | ${coverageTime}
+                -------------------------------------------
+                Total                    | ${totalTime}
+                ===========================================
+                """
 
                 echo "CSV report created: build-metrics/timing.csv"
             }
