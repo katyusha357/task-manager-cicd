@@ -60,40 +60,51 @@ jobs:
         run: mvn -B -ntp clean verify jacoco:report
 
       - name: Check code coverage
+        shell: bash
         run: |
-          python3 - <<'PY'
-          import csv
-          import sys
+          REPORT="target/site/jacoco/jacoco.csv"
 
-          report = "target/site/jacoco/jacoco.csv"
+          if [ ! -f "$REPORT" ]; then
+            echo "JaCoCo CSV report was not found."
+            exit 1
+          fi
 
-          try:
-              with open(report, newline="") as file:
-                  rows = list(csv.DictReader(file))
-          except FileNotFoundError:
-              print("JaCoCo CSV report was not found.")
-              sys.exit(1)
+          awk -F, '
+            $3 == "Total" {
+              missed = $8
+              covered = $9
+              total = missed + covered
 
-          total = next((row for row in rows if row["CLASS"] == "Total"), None)
+              if (total == 0) {
+                print "No lines found."
+                exit 1
+              }
 
-          if total is None:
-              print("Total coverage data was not found.")
-              sys.exit(1)
+              percentage = covered * 100 / total
+              printf "Line coverage: %.2f%%\n", percentage
+              print "Required coverage: 60%"
 
-          missed = int(total["LINE_MISSED"])
-          covered = int(total["LINE_COVERED"])
-          all_lines = missed + covered
+              found = 1
 
-          percentage = covered / all_lines * 100 if all_lines else 0
+              if (percentage < 60) {
+                print "Quality Gate FAILED."
+                failed = 1
+              } else {
+                print "Quality Gate PASSED."
+              }
+            }
 
-          print(f"Line coverage: {percentage:.2f}%")
-          print("Required coverage: 60%")
+            END {
+              if (!found) {
+                print "Total coverage data was not found."
+                exit 1
+              }
 
-          if percentage < 60:
-              print("Quality Gate FAILED.")
-              sys.exit(1)
-
-          print("Quality Gate PASSED.")
+              if (failed) {
+                exit 1
+              }
+            }
+          ' "$REPORT"
 
       - name: Upload test and coverage reports
         if: always()
