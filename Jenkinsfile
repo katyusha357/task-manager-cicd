@@ -1,7 +1,8 @@
 
 pipeline {
-    agent any
-
+    agent {
+        label 'windows-java21-agent'
+    }
    tools {
        jdk 'jdk21'
        maven 'maven3'
