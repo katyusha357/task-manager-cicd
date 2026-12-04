@@ -2,10 +2,10 @@
 pipeline {
     agent any
 
-    tools {
-        jdk 'JDK 21'
-        maven 'Maven 3.9'
-    }
+   tools {
+       jdk 'jdk21'
+       maven 'maven3'
+   }
 
     environment {
         PIPELINE_START = '0'
