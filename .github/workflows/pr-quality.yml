@@ -70,9 +70,18 @@ jobs:
           fi
 
           awk -F, '
-            $3 == "Total" {
-              missed = $8
-              covered = $9
+            NR > 1 {
+              missed += $8
+              covered += $9
+              found = 1
+            }
+
+            END {
+              if (!found) {
+                print "Coverage data was not found."
+                exit 1
+              }
+
               total = missed + covered
 
               if (total == 0) {
@@ -81,28 +90,16 @@ jobs:
               }
 
               percentage = covered * 100 / total
+
               printf "Line coverage: %.2f%%\n", percentage
               print "Required coverage: 60%"
 
-              found = 1
-
               if (percentage < 60) {
                 print "Quality Gate FAILED."
-                failed = 1
-              } else {
-                print "Quality Gate PASSED."
-              }
-            }
-
-            END {
-              if (!found) {
-                print "Total coverage data was not found."
                 exit 1
               }
 
-              if (failed) {
-                exit 1
-              }
+              print "Quality Gate PASSED."
             }
           ' "$REPORT"
 
